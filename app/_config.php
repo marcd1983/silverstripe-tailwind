@@ -30,6 +30,10 @@ $cfg->enablePlugins([
     'accordion', 'advlist', 'charmap', 'codesample', 'directionality', 'fullscreen',
     'insertdatetime', 'nonbreaking', 'preview', 'quickbars', 'visualchars',
 ]);
+// importcss (on by default) rebuilds the Styles menu from editor.css and
+// replaces style_formats below. Tailwind 4 puts every rule in @layer, which it
+// can't read, so the menu came out empty. The menu is curated here instead.
+$cfg->disablePlugins('importcss');
 
 // Full menu bar: everything, including what isn't on the toolbars
 $cfg->setOption('menubar', 'edit view insert format tools table help');
@@ -100,12 +104,15 @@ $cfg->setOption('extended_valid_elements', implode(',', [
 // database, so Tailwind can't discover them by scanning templates).
 $cfg->setContentCSS(['/_resources/themes/silverwind/dist/editor.css']);
 
-// Block types for Format > Blocks. No Heading 1: the page title is the h1.
+// Block types: the Text group of the Styles menu, and Format > Blocks.
 $blockFormats = [
     ['title' => 'Paragraph', 'format' => 'p'],
+    ['title' => 'Heading 1', 'format' => 'h1'],
     ['title' => 'Heading 2', 'format' => 'h2'],
     ['title' => 'Heading 3', 'format' => 'h3'],
     ['title' => 'Heading 4', 'format' => 'h4'],
+    ['title' => 'Heading 5', 'format' => 'h5'],
+    ['title' => 'Heading 6', 'format' => 'h6'],
     ['title' => 'Quote', 'format' => 'blockquote'],
 ];
 $cfg->setOption('block_formats', implode('; ', array_map(
