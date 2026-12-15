@@ -37,8 +37,13 @@ for (const [name, path] of pages) {
       await page.waitForLoadState('networkidle');
       await expect(page).toHaveScreenshot(`${name}.png`, {
         fullPage: true,
-        // Time-dependent: open/closed badges, today's row, holiday dates
-        mask: [page.locator('.badge'), page.locator('[aria-current="date"]'), page.locator('time')],
+        // Time-dependent: open/closed badges, today's row, holiday dates, the copyright year
+        mask: [
+          page.locator('.badge'),
+          page.locator('[aria-current="date"]'),
+          page.locator('time'),
+          page.locator('footer .border-t p').first(),
+        ],
       });
     });
   });
