@@ -1,0 +1,260 @@
+#!/usr/bin/env bash
+#
+# Release the antlion stack in one go: check every repo, run the tests, tag
+# and push each package that has new commits (in dependency order), then
+# update this project's composer.lock and push it.
+#
+#   bin/release              interactive: pick patch/minor/major per package
+#   bin/release --dry-run    show what would happen; change and push nothing
+#   bin/release --yes        no questions: patch for everything with changes
+#   bin/release --skip-checks   skip tests, coding standard and the CSS check
+#   bin/release --e2e        also run the Playwright suite (reseeds the demo!)
+#
+# Where the repos are:
+#   ANTLION_MODULES_DIR  (from .env) the folder with the module checkouts
+#   STARTER_DIR          silverwind-starter checkout (default: ../silverwind-starter)
+#   WEB_CONTAINER        the site's Docker container (default: silverstripe_web)
+#
+# Versions are git tags (v1.2.3). A package without tags gets its initial
+# version below. Nothing is pushed until every check has passed.
+
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+
+# ---- Options ---------------------------------------------------------------
+
+DRY_RUN=0 ASSUME_YES=0 SKIP_CHECKS=0 RUN_E2E=0
+for arg in "$@"; do
+    case "$arg" in
+        --dry-run) DRY_RUN=1 ;;
+        --yes|-y) ASSUME_YES=1 ;;
+        --skip-checks) SKIP_CHECKS=1 ;;
+        --e2e) RUN_E2E=1 ;;
+        -h|--help) sed -n '2,22p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        *) echo "Unknown option: $arg (try --help)" >&2; exit 2 ;;
+    esac
+done
+
+# ---- Output ----------------------------------------------------------------
+
+if [ -t 1 ]; then B=$'\e[1m' G=$'\e[32m' Y=$'\e[33m' R=$'\e[31m' D=$'\e[2m' N=$'\e[0m'; else B='' G='' Y='' R='' D='' N=''; fi
+step() { echo; echo "${B}== $*${N}"; }
+ok()   { echo "  ${G}✓${N} $*"; }
+warn() { echo "  ${Y}!${N} $*"; }
+die()  { echo; echo "${R}✗ $*${N}" >&2; echo "${R}  Nothing was pushed.${N}" >&2; exit 1; }
+# Run a command, or only print it in a dry run
+run()  { if [ "$DRY_RUN" = 1 ]; then echo "  ${D}would run:${N} $*"; else "$@"; fi; }
+
+# ---- Configuration ---------------------------------------------------------
+
+env_value() { # read KEY from .env without sourcing it
+    [ -f .env ] || return 0
+    grep -E "^$1=" .env | tail -1 | cut -d= -f2- | sed -e 's/^["'\'']//' -e 's/["'\'']$//'
+}
+MODULES_DIR="${ANTLION_MODULES_DIR:-$(env_value ANTLION_MODULES_DIR)}"
+STARTER_DIR="${STARTER_DIR:-$(cd "$ROOT/.." && pwd)/silverwind-starter}"
+WEB_CONTAINER="${WEB_CONTAINER:-silverstripe_web}"
+[ -n "$MODULES_DIR" ] || die "ANTLION_MODULES_DIR isn't set (in .env or the environment)."
+
+# name | checkout | branch | initial version | composer package (- = not a dependency of this project)
+PACKAGES=(
+    "silverwind-settings|$MODULES_DIR/silverwind-settings|main|1.0.0|antlion/silverwind-settings"
+    "silverwind-blocks|$MODULES_DIR/silverwind-blocks|main|1.0.0|antlion/silverwind-blocks"
+    "silverwind-site|$MODULES_DIR/silverwind-site|main|1.0.0|antlion/silverwind-site"
+    "store-location|$MODULES_DIR/store-location|2.x|2.0.0|antlion/store-location"
+    "silverwind (theme)|$ROOT/themes/silverwind|main|1.0.0|-"
+    "silverwind-starter|$STARTER_DIR|main|1.0.0|-"
+)
+
+# ---- Helpers ---------------------------------------------------------------
+
+last_tag() { git -C "$1" describe --tags --abbrev=0 --match 'v[0-9]*' 2>/dev/null || true; }
+
+bump() { # bump 1.2.3 patch|minor|major
+    local major minor patch
+    IFS=. read -r major minor patch <<<"$1"
+    case "$2" in
+        major) echo "$((major + 1)).0.0" ;;
+        minor) echo "$major.$((minor + 1)).0" ;;
+        *) echo "$major.$minor.$((patch + 1))" ;;
+    esac
+}
+
+check_repo() { # check_repo label dir branch: on the branch, clean, not behind origin
+    local label="$1" dir="$2" branch="$3" current behind
+    [ -d "$dir/.git" ] || [ -f "$dir/.git" ] || die "$label: no git checkout at $dir"
+    current="$(git -C "$dir" rev-parse --abbrev-ref HEAD)"
+    [ "$current" = "$branch" ] || die "$label: on branch '$current', expected '$branch'."
+    [ -z "$(git -C "$dir" status --porcelain)" ] || die "$label: uncommitted changes. Commit or stash them first:
+$(git -C "$dir" status --short | sed 's/^/      /')"
+    git -C "$dir" fetch --quiet --tags origin || die "$label: can't reach origin (git fetch failed)."
+    behind="$(git -C "$dir" rev-list --count "HEAD..origin/$branch")"
+    [ "$behind" = 0 ] || die "$label: $behind commit(s) behind origin/$branch. Pull first."
+}
+
+container_up() { command -v docker >/dev/null && [ "$(docker inspect -f '{{.State.Running}}' "$WEB_CONTAINER" 2>/dev/null)" = true ]; }
+
+# ---- 1. Repos and what changed ---------------------------------------------
+
+step "Checking the repos"
+check_repo "project" "$ROOT" main
+ok "project: clean, up to date"
+
+RELEASE=()   # "name|dir|branch|version|package" for each package to tag
+for entry in "${PACKAGES[@]}"; do
+    IFS='|' read -r name dir branch initial package <<<"$entry"
+    if [ ! -d "$dir" ]; then warn "$name: not found at $dir, skipped"; continue; fi
+    check_repo "$name" "$dir" "$branch"
+
+    tag="$(last_tag "$dir")"
+    if [ -n "$tag" ]; then
+        range="$tag..HEAD"
+        count="$(git -C "$dir" rev-list --count "$range")"
+    else
+        range="HEAD"
+        count="$(git -C "$dir" rev-list --count HEAD)"
+    fi
+    if [ "$count" = 0 ]; then
+        ok "$name: nothing new since $tag"
+        continue
+    fi
+
+    echo
+    echo "  ${B}$name${N}: $count commit(s) since ${tag:-the start (no tags yet)}"
+    git -C "$dir" log --format='      %h %s' -n 12 $range
+    [ "$count" -gt 12 ] && echo "      …"
+
+    if [ -z "$tag" ]; then
+        version="$initial"
+        echo "  → first release: v$version"
+    elif [ "$ASSUME_YES" = 1 ]; then
+        version="$(bump "${tag#v}" patch)"
+        echo "  → v$version (patch)"
+    else
+        current="${tag#v}"
+        read -r -p "  Release as [p]atch v$(bump "$current" patch), [m]inor v$(bump "$current" minor), [M]ajor v$(bump "$current" major), or [s]kip? [p] " answer </dev/tty
+        case "${answer:-p}" in
+            s|S) echo "  → skipped"; continue ;;
+            M) version="$(bump "$current" major)" ;;
+            m) version="$(bump "$current" minor)" ;;
+            *) version="$(bump "$current" patch)" ;;
+        esac
+        echo "  → v$version"
+    fi
+    RELEASE+=("$name|$dir|$branch|$version|$package")
+done
+
+PROJECT_AHEAD="$(git rev-list --count origin/main..HEAD)"
+if [ ${#RELEASE[@]} = 0 ] && [ "$PROJECT_AHEAD" = 0 ]; then
+    step "Nothing to release: every package is tagged and the project is pushed."
+    exit 0
+fi
+
+# ---- 2. Checks --------------------------------------------------------------
+
+if [ "$SKIP_CHECKS" = 1 ]; then
+    step "Checks skipped (--skip-checks)"
+else
+    step "Running checks"
+
+    # The theme's committed CSS must match its sources and every template it
+    # scans (theme, modules, app): a forgotten rebuild means missing styles.
+    if command -v npm >/dev/null && [ -d themes/silverwind/node_modules ]; then
+        (cd themes/silverwind && npm run --silent build >/dev/null 2>&1) || die "Theme CSS build failed (cd themes/silverwind && npm run build)."
+        if [ -n "$(git -C themes/silverwind status --porcelain)" ]; then
+            git -C themes/silverwind checkout -- dist >/dev/null 2>&1 || true
+            die "Theme CSS is out of date: a template or style changed without a rebuild.
+      Run: cd themes/silverwind && npm run build, then commit dist/."
+        fi
+        ok "theme CSS is up to date"
+    else
+        warn "npm or themes/silverwind/node_modules missing: theme CSS check skipped"
+    fi
+
+    if container_up; then
+        dexec() { docker exec -u www-data "$WEB_CONTAINER" "$@"; }
+        dexec vendor/bin/phpunit >/dev/null 2>&1 || die "Project tests failed (docker exec -u www-data $WEB_CONTAINER vendor/bin/phpunit)."
+        ok "project tests"
+        for entry in "${PACKAGES[@]}"; do
+            IFS='|' read -r name dir branch initial package <<<"$entry"
+            [ "$package" != "-" ] && [ -d "vendor/$package/tests" ] || continue
+            dexec vendor/bin/phpunit "vendor/$package/tests" >/dev/null 2>&1 \
+                || die "$name tests failed (docker exec -u www-data $WEB_CONTAINER vendor/bin/phpunit vendor/$package/tests)."
+            ok "$name tests"
+            dexec vendor/bin/phpcs --standard=PSR12 --warning-severity=0 -q "vendor/$package/src" >/dev/null 2>&1 \
+                || die "$name: coding standard errors (docker exec $WEB_CONTAINER vendor/bin/phpcs --standard=PSR12 --warning-severity=0 vendor/$package/src)."
+        done
+        dexec vendor/bin/phpcs -q >/dev/null 2>&1 || die "Project coding standard errors (docker exec $WEB_CONTAINER vendor/bin/phpcs)."
+        ok "coding standard"
+
+        if [ "$RUN_E2E" = 1 ]; then
+            dexec vendor/bin/sake tasks:seed-demo-site --reset >/dev/null 2>&1 || die "Couldn't reseed the demo for the browser tests."
+            (cd tests/e2e && npm test >/dev/null 2>&1) || die "Browser tests failed (cd tests/e2e && npm test, then npm run report)."
+            ok "browser tests"
+        fi
+    else
+        warn "container $WEB_CONTAINER isn't running: PHP tests and coding standard skipped"
+        read -r -p "  Release without them? [y/N] " answer </dev/tty
+        [ "$answer" = y ] || [ "$answer" = Y ] || die "Stopped. Start the site (docker compose up -d) and run bin/release again."
+    fi
+fi
+
+# ---- 3. Tag and push the packages -------------------------------------------
+
+[ "$DRY_RUN" = 1 ] && step "Dry run: nothing below is actually done"
+
+UPDATED=()   # composer packages to update in the lock
+SUMMARY=()
+for entry in "${RELEASE[@]}"; do
+    IFS='|' read -r name dir branch version package <<<"$entry"
+    step "Releasing $name v$version"
+    run git -C "$dir" tag -a "v$version" -m "v$version"
+    run git -C "$dir" push --quiet origin "$branch"
+    run git -C "$dir" push --quiet origin "v$version"
+    ok "pushed $branch and v$version"
+    [ "$package" != "-" ] && grep -q "\"$package\"" composer.json && UPDATED+=("$package")
+    SUMMARY+=("$name v$version")
+done
+
+# ---- 4. The project: theme pointer, lock, push ------------------------------
+
+step "Updating the project"
+PROJECT_CHANGED=0
+
+theme_head="$(git -C themes/silverwind rev-parse HEAD)"
+theme_pinned="$(git ls-tree HEAD themes/silverwind | awk '{print $3}')"
+if [ "$theme_head" != "$theme_pinned" ]; then
+    run git add themes/silverwind
+    ok "theme pointer → ${theme_head:0:7}"
+    PROJECT_CHANGED=1
+fi
+
+if [ ${#UPDATED[@]} -gt 0 ]; then
+    if container_up; then
+        run docker exec "$WEB_CONTAINER" composer update "${UPDATED[@]}" --no-interaction --quiet
+    else
+        run composer update "${UPDATED[@]}" --no-interaction --quiet
+    fi
+    if [ "$DRY_RUN" = 0 ]; then
+        grep -qE '"type": "path"|"url": "/' composer.lock && die "composer.lock refers to a local path; fix it before pushing the project."
+        if ! git diff --quiet composer.lock; then
+            git add composer.lock
+            PROJECT_CHANGED=1
+        fi
+    fi
+    ok "composer.lock: ${UPDATED[*]}"
+fi
+
+if [ "$PROJECT_CHANGED" = 1 ] || [ "$DRY_RUN" = 1 ]; then
+    message="Release: $(IFS=';'; echo "${SUMMARY[*]:-no new package versions}" | sed 's/;/, /g')"
+    run git commit --quiet -m "$message" || true
+fi
+run git push --quiet origin main
+ok "project pushed"
+
+step "Done"
+if [ ${#SUMMARY[@]} -gt 0 ]; then printf '  %s\n' "${SUMMARY[@]}"; else echo "  No new package versions; project pushed."; fi
+[ "$DRY_RUN" = 1 ] && echo "  ${Y}(dry run: nothing was tagged, committed or pushed)${N}"
+exit 0
