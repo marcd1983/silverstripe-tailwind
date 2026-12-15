@@ -76,12 +76,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/marcd1983/silverwind-settings.git",
-                "reference": "c98f4bb228e9d677ccc2d6c8ba8c2a9a844d7f1d"
+                "reference": "b7b9d0a6ba1270b4d8511248789bad1cdc9f3243"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/marcd1983/silverwind-settings/zipball/c98f4bb228e9d677ccc2d6c8ba8c2a9a844d7f1d",
-                "reference": "c98f4bb228e9d677ccc2d6c8ba8c2a9a844d7f1d",
+                "url": "https://api.github.com/repos/marcd1983/silverwind-settings/zipball/b7b9d0a6ba1270b4d8511248789bad1cdc9f3243",
+                "reference": "b7b9d0a6ba1270b4d8511248789bad1cdc9f3243",
                 "shasum": ""
             },
             "require": {
@@ -122,7 +122,7 @@
                 "source": "https://github.com/marcd1983/silverwind-settings/tree/main",
                 "issues": "https://github.com/marcd1983/silverwind-settings/issues"
             },
-            "time": "2026-11-18T04:32:20+00:00"
+            "time": "2026-11-19T03:12:12+00:00"
         },
         {
             "name": "antlion/silverwind-site",
@@ -130,12 +130,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/marcd1983/silverwind-site.git",
-                "reference": "83cd5be4aa5d3076389c9a7787a517586df74300"
+                "reference": "b0e766f64d8baad0a453d36a0aeed444ac66c42f"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/marcd1983/silverwind-site/zipball/83cd5be4aa5d3076389c9a7787a517586df74300",
-                "reference": "83cd5be4aa5d3076389c9a7787a517586df74300",
+                "url": "https://api.github.com/repos/marcd1983/silverwind-site/zipball/b0e766f64d8baad0a453d36a0aeed444ac66c42f",
+                "reference": "b0e766f64d8baad0a453d36a0aeed444ac66c42f",
                 "shasum": ""
             },
             "require": {
@@ -183,7 +183,7 @@
                 "source": "https://github.com/marcd1983/silverwind-site/tree/main",
                 "issues": "https://github.com/marcd1983/silverwind-site/issues"
             },
-            "time": "2026-11-17T07:13:51+00:00"
+            "time": "2026-12-15T04:52:20+00:00"
         },
         {
             "name": "antlion/store-location",
@@ -191,12 +191,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/marcd1983/store-location.git",
-                "reference": "ff8e289cc8350552340eb08c9d4b33118f192ce7"
+                "reference": "0d37e1db829efd97f7c8bb0a79732fd2a8445fcb"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/marcd1983/store-location/zipball/ff8e289cc8350552340eb08c9d4b33118f192ce7",
-                "reference": "ff8e289cc8350552340eb08c9d4b33118f192ce7",
+                "url": "https://api.github.com/repos/marcd1983/store-location/zipball/0d37e1db829efd97f7c8bb0a79732fd2a8445fcb",
+                "reference": "0d37e1db829efd97f7c8bb0a79732fd2a8445fcb",
                 "shasum": ""
             },
             "require": {
@@ -241,7 +241,7 @@
                 "source": "https://github.com/marcd1983/store-location/tree/2.x",
                 "issues": "https://github.com/marcd1983/store-location/issues"
             },
-            "time": "2026-11-17T07:05:44+00:00"
+            "time": "2026-12-15T04:41:41+00:00"
         },
         {
             "name": "colymba/gridfield-bulk-editing-tools",
