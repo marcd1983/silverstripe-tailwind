@@ -22,6 +22,8 @@ for (const [name, path] of pages) {
   test.describe(name, () => {
     test('has no serious accessibility issues', async ({ page }) => {
       await page.goto(path);
+      // Contrast is judged against what's behind the text: wait for images and carousels
+      await page.waitForLoadState('networkidle');
       const results = await new AxeBuilder({ page })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
         .analyze();

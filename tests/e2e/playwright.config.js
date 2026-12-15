@@ -7,6 +7,11 @@ import { defineConfig, devices } from '@playwright/test';
  * BASE_URL defaults to the docker-compose site. Screenshots are compared
  * with the committed baselines in specs/*-snapshots; refresh them after an
  * intended visual change with `npm run update-snapshots`.
+ *
+ * `npm test` runs inside the official Playwright image (mcr.microsoft.com/
+ * playwright, same version as @playwright/test), as CI does: fonts and
+ * rendering then match the baselines, and the host needs no browser
+ * libraries. `npm run test:local` uses a locally installed browser.
  */
 export default defineConfig({
   testDir: './specs',

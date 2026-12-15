@@ -7,8 +7,17 @@ import { test, expect } from '@playwright/test';
  */
 test.use({ reducedMotion: 'reduce' });
 
+/**
+ * The banner's links work without JavaScript too (they reload the page), so
+ * wait for the page's scripts before clicking, or the click races them.
+ */
+async function open(page, path) {
+  await page.goto(path);
+  await page.waitForLoadState('load');
+}
+
 test('analytics waits for consent, then runs without a reload', async ({ page }) => {
-  await page.goto('/');
+  await open(page, '/');
 
   await expect(page.locator('script[type="text/plain"][data-cookie-consent="Analytics"]')).toHaveCount(1);
   expect(await page.evaluate(() => window.fernbrookAnalytics)).toBeUndefined();
@@ -23,7 +32,7 @@ test('analytics waits for consent, then runs without a reload', async ({ page })
 });
 
 test('declining keeps analytics off, also on the next page', async ({ page }) => {
-  await page.goto('/');
+  await open(page, '/');
   await page.getByRole('link', { name: 'Accept only necessary cookies' }).click();
   await page.goto('/about-us');
 
@@ -40,7 +49,7 @@ test('accepted analytics loads straight away on later visits', async ({ page, co
 
 test('map shows a placeholder until loaded on request', async ({ page, context, baseURL }) => {
   await context.addCookies([{ name: 'CookieConsent', value: 'Necessary', url: baseURL }]);
-  await page.goto('/locations/westbrook-yard');
+  await open(page, '/locations/westbrook-yard');
 
   const map = page.locator('iframe[title^="Map of"]');
   await expect(map).not.toHaveAttribute('src', /.+/);
@@ -53,7 +62,7 @@ test('map shows a placeholder until loaded on request', async ({ page, context, 
 });
 
 test('accepting all cookies in the banner loads the map', async ({ page }) => {
-  await page.goto('/locations/westbrook-yard');
+  await open(page, '/locations/westbrook-yard');
   await page.getByRole('link', { name: 'Accept all cookies' }).click();
 
   await expect(page.locator('iframe[title^="Map of"]')).toHaveAttribute('src', /google\.com\/maps/);

@@ -2,10 +2,11 @@
   "name": "silverstripe-tailwind-e2e",
   "private": true,
   "type": "module",
-  "description": "Screenshots, accessibility and cookie-consent checks against the demo site",
+  "description": "Screenshots, accessibility and cookie-consent checks against the demo site. Runs in the Playwright Docker image (same as CI), so screenshots match.",
   "scripts": {
-    "test": "playwright test",
-    "update-snapshots": "playwright test --update-snapshots",
+    "test": "docker run --rm --network host --ipc=host -u $(id -u):$(id -g) -e HOME=/tmp -e BASE_URL -v \"$PWD\":/work -w /work mcr.microsoft.com/playwright:v1.65.1-noble npx playwright test",
+    "update-snapshots": "docker run --rm --network host --ipc=host -u $(id -u):$(id -g) -e HOME=/tmp -e BASE_URL -v \"$PWD\":/work -w /work mcr.microsoft.com/playwright:v1.65.1-noble npx playwright test --update-snapshots",
+    "test:local": "playwright test",
     "report": "playwright show-report"
   },
   "devDependencies": {
