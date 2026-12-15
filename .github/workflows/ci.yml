@@ -51,6 +51,12 @@ jobs:
           coverage: none
           tools: composer:v2
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: themes/silverwind/package-lock.json
+
       - name: Validate composer.json
         run: composer validate --no-check-publish
 
@@ -63,6 +69,18 @@ jobs:
 
       - name: Install dependencies
         run: composer install --no-interaction --no-progress --prefer-dist
+
+      # The theme's committed CSS must match its sources and every template it
+      # scans (theme, app, the locked antlion modules): fails on a forgotten rebuild
+      - name: Theme CSS is up to date
+        working-directory: themes/silverwind
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+          git diff --stat --exit-code -- dist || {
+            echo "::error::themes/silverwind/dist is out of date. Run: cd themes/silverwind && npm run build, then commit dist/ (in the theme and this project)."
+            exit 1
+          }
 
       - name: PHP syntax
         run: find app/src app/tests -name '*.php' -print0 | xargs -0 -n1 -P4 php -l > /dev/null
