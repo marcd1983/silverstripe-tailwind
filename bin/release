@@ -214,7 +214,7 @@ for entry in "${RELEASE[@]}"; do
     run git -C "$dir" tag -a "v$version" -m "v$version"
     run git -C "$dir" push --quiet origin "$branch"
     run git -C "$dir" push --quiet origin "v$version"
-    ok "pushed $branch and v$version"
+    if [ "$DRY_RUN" = 1 ]; then ok "would push $branch and v$version"; else ok "pushed $branch and v$version"; fi
     [ "$package" != "-" ] && grep -q "\"$package\"" composer.json && UPDATED+=("$package")
     SUMMARY+=("$name v$version")
 done
@@ -253,7 +253,7 @@ if [ "$PROJECT_CHANGED" = 1 ] || [ "$DRY_RUN" = 1 ]; then
     run git commit --quiet -m "$message" || true
 fi
 run git push --quiet origin main
-ok "project pushed"
+if [ "$DRY_RUN" = 1 ]; then ok "would push the project"; else ok "project pushed"; fi
 
 step "Done"
 if [ ${#SUMMARY[@]} -gt 0 ]; then printf '  %s\n' "${SUMMARY[@]}"; else echo "  No new package versions; project pushed."; fi
