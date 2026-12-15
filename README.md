@@ -90,11 +90,37 @@ again. Credits are listed at the end of the About page.
 docker exec -u www-data silverstripe_web vendor/bin/phpunit          # PHP tests (app/tests)
 docker exec -u www-data silverstripe_web vendor/bin/phpunit vendor/antlion/silverwind-site/tests  # a module's own tests
 docker exec silverstripe_web vendor/bin/phpcs            # coding standard (phpcs.xml.dist)
-cd tests/e2e && npm install && npx playwright test       # screenshots + accessibility
+cd tests/e2e && npm install && npm test                 # screenshots + accessibility (Playwright Docker image)
 ```
+
+The browser tests compare against screenshots of the seeded demo: run
+`vendor/bin/sake tasks:seed-demo-site --reset` first. After an intended
+visual change, `npm run update-snapshots` and commit the new images.
 
 CI (`.github/workflows/ci.yml`) runs lint, coding standard and PHP tests on
 every push.
+
+## Releasing
+
+The antlion packages (silverwind-settings, -blocks, -site, store-location,
+the silverwind theme and silverwind-starter) are versioned with git tags
+(`v1.2.3`). One command releases everything that changed:
+
+```sh
+bin/release --dry-run   # what would happen
+bin/release             # do it
+```
+
+It checks every checkout (right branch, committed, not behind GitHub),
+lists the commits since each package's last tag and asks for a patch,
+minor or major release, then runs the PHP tests, the coding standard and a
+check that the theme's built CSS is current. Only if all pass does it tag
+and push the packages (dependencies first), update `composer.lock` and the
+theme pointer, and push this project. Add `--e2e` to include the browser
+tests (it reseeds the demo), `--yes` to release everything as a patch.
+
+Patch = fixes, minor = new options or blocks, major = anything a site would
+have to change for (removed fields, renamed templates).
 
 ## Configuration notes
 
