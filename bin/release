@@ -183,8 +183,9 @@ else
             dexec vendor/bin/phpunit "vendor/$package/tests" >/dev/null 2>&1 \
                 || die "$name tests failed (docker exec -u www-data $WEB_CONTAINER vendor/bin/phpunit vendor/$package/tests)."
             ok "$name tests"
-            dexec vendor/bin/phpcs --standard=PSR12 --warning-severity=0 -q "vendor/$package/src" >/dev/null 2>&1 \
-                || die "$name: coding standard errors (docker exec $WEB_CONTAINER vendor/bin/phpcs --standard=PSR12 --warning-severity=0 vendor/$package/src)."
+            # Same ruleset as the project (PSR-12 with Silverstripe's naming allowances)
+            dexec vendor/bin/phpcs --standard=phpcs.xml.dist --warning-severity=0 -q "vendor/$package/src" >/dev/null 2>&1 \
+                || die "$name: coding standard errors (docker exec $WEB_CONTAINER vendor/bin/phpcs --standard=phpcs.xml.dist vendor/$package/src)."
         done
         dexec vendor/bin/phpcs -q >/dev/null 2>&1 || die "Project coding standard errors (docker exec $WEB_CONTAINER vendor/bin/phpcs)."
         ok "coding standard"
