@@ -96,3 +96,109 @@ jobs:
 
       - name: PHPUnit
         run: vendor/bin/phpunit
+
+  e2e:
+    name: Browser tests (Playwright)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # Real files in public/_resources: symlinks would point at runner paths
+      # that don't exist inside the container
+      SS_VENDOR_METHOD: copy
+      COMPOSER_AUTH: ${{ secrets.COMPOSER_AUTH }}
+      # Optional repo secret. With it, the demo gets the same Pixabay photos as
+      # the committed screenshots (IDs in silverwind-site's demo/images.json);
+      # without it, placeholders are used and screenshot comparisons are skipped
+      PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: intl, gd, zip, bcmath, mysqli, pdo_mysql
+          coverage: none
+          tools: composer:v2
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: tests/e2e/package-lock.json
+
+      - name: Cache Composer packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/composer
+          key: composer-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-
+
+      - name: Install dependencies
+        run: |
+          composer install --no-interaction --no-progress --prefer-dist
+          npm ci --prefix tests/e2e --no-audit --no-fund
+
+      # The same stack as local development (docker-compose.yml)
+      - name: Start the site
+        run: |
+          cat > .env <<ENV
+          SS_ENVIRONMENT_TYPE="dev"
+          SS_BASE_URL="http://localhost:8080"
+          SS_DATABASE_CLASS="MySQLDatabase"
+          SS_DATABASE_SERVER="db"
+          SS_DATABASE_PORT="3306"
+          SS_DATABASE_NAME="silverstripe"
+          SS_DATABASE_USERNAME="root"
+          SS_DATABASE_PASSWORD="rootpassword"
+          SS_DEFAULT_ADMIN_USERNAME="admin"
+          SS_DEFAULT_ADMIN_PASSWORD="ci-only-password"
+          MAILER_DSN="smtp://mailpit:1025"
+          PIXABAY_API_KEY="${PIXABAY_API_KEY}"
+          ENV
+          # The container's www-data (uid 1000) writes here; the checkout is the runner's (uid 1001)
+          mkdir -p public/assets silverstripe-cache static-cache
+          chmod -R a+rwX public/assets silverstripe-cache static-cache
+          # No worker: the tests below run the job queue when it's wanted
+          docker compose up -d --build --wait app db
+
+      - name: Build and seed the demo site
+        run: |
+          sake() { docker exec -u www-data silverstripe_web php -d memory_limit=512M vendor/bin/sake "$@"; }
+          sake db:build --flush
+          # New tables appear on the second build (see README)
+          sake db:build
+          sake tasks:seed-demo-site --reset
+          # Static pages. Seeding queued a full rebuild for a minute from now
+          # (edits are batched): start it now and run the queue until it's done
+          sql() { docker exec silverstripe_db mysql -uroot -prootpassword silverstripe -N -e "$1" 2>/dev/null; }
+          sql "UPDATE QueuedJobDescriptor SET StartAfter = NULL WHERE JobStatus = 'New' AND Implementation LIKE '%StaticCache%'"
+          for _ in 1 2 3 4 5; do
+            sake tasks:ProcessJobQueueTask > /dev/null
+            left=$(sql "SELECT COUNT(*) FROM QueuedJobDescriptor WHERE Implementation LIKE '%StaticCache%' AND JobStatus NOT IN ('Complete', 'Broken', 'Cancelled')")
+            [ "$left" = 0 ] && break
+          done
+          echo "Static pages: $(find static-cache -name '*.html' | wc -l)"
+          [ -f static-cache/index.html ] || { echo "::error::The static cache wasn't built (see the job queue)"; exit 1; }
+
+      - name: Playwright
+        working-directory: tests/e2e
+        env:
+          E2E_SKIP_SCREENSHOTS: ${{ secrets.PIXABAY_API_KEY == '' && '1' || '' }}
+        run: npm test
+
+      - name: Keep the report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            tests/e2e/playwright-report/
+            tests/e2e/test-results/
+          retention-days: 14
+
+      - name: Site logs
+        if: failure()
+        run: docker compose logs --tail=200 app

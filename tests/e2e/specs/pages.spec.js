@@ -33,6 +33,8 @@ for (const [name, path] of pages) {
     });
 
     test('matches the screenshot', async ({ page }) => {
+      // CI without the Pixabay key seeds placeholder images: nothing to compare
+      test.skip(!!process.env.E2E_SKIP_SCREENSHOTS, 'demo seeded without PIXABAY_API_KEY');
       await page.goto(path);
       await page.waitForLoadState('networkidle');
       await expect(page).toHaveScreenshot(`${name}.png`, {

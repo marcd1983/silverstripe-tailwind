@@ -112,8 +112,22 @@ The browser tests compare against screenshots of the seeded demo: run
 `vendor/bin/sake tasks:seed-demo-site --reset` first. After an intended
 visual change, `npm run update-snapshots` and commit the new images.
 
-CI (`.github/workflows/ci.yml`) runs lint, coding standard and PHP tests on
-every push.
+CI (`.github/workflows/ci.yml`) runs on every push:
+
+- **PHP:** lint, coding standard, PHPUnit, and a check that the theme's
+  committed CSS is up to date.
+- **Browser tests:** the same Docker stack as local development, a fresh
+  database seeded with the demo, the static cache built, then the whole
+  Playwright suite. On failure the report (with screenshots, diffs and
+  traces) is attached to the run as `playwright-report`.
+
+For the screenshot comparisons, add the repository secret `PIXABAY_API_KEY`
+(*Settings > Secrets and variables > Actions*): the seed then downloads the
+same photos as the committed baselines (their IDs are in silverwind-site's
+`demo/images.json`). Without it the demo gets placeholder images and only
+the screenshot comparisons are skipped; accessibility, consent, image and
+static cache tests still run. CI tests the module versions in
+`composer.lock`, so run it after `bin/release` has updated the lock.
 
 ## Releasing
 

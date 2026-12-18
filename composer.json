@@ -89,6 +89,9 @@
         ]
     },
     "extra": {
+        "expose": [
+            "themes/silverwind/dist"
+        ],
         "project-files-installed": [
             ".htaccess",
             "app/.htaccess",
