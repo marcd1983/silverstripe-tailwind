@@ -94,6 +94,10 @@ jobs:
           # New tables appear on the second build (see README)
           vendor/bin/sake db:build
 
+      - name: Design tokens are usable
+        if: hashFiles('design/tokens.json') != ''
+        run: vendor/bin/sake tasks:import-design-tokens --validate
+
       - name: PHPUnit
         run: vendor/bin/phpunit
 
