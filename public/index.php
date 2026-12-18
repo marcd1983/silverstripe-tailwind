@@ -15,6 +15,18 @@ if (file_exists(__DIR__ . '/../vendor/autoload.php')) {
     exit(1);
 }
 
+// Static publishing (silverstripe/staticpublishqueue): serve the saved copy
+// of this page, if there is one, without starting Silverstripe. Only GET and
+// HEAD requests; URLs with a query string (?flush, ?stage=Stage, searches)
+// and logged-in CMS users (bypassStaticCache cookie) always get the live page.
+$staticHandler = __DIR__ . '/../vendor/silverstripe/staticpublishqueue/includes/staticrequesthandler.php';
+if (in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD'], true) && is_file($staticHandler)) {
+    $serveStatic = require $staticHandler;
+    if ($serveStatic(dirname(__DIR__) . '/static-cache') !== false) {
+        exit;
+    }
+}
+
 // Build request and detect flush
 $request = HTTPRequestBuilder::createFromEnvironment();
 

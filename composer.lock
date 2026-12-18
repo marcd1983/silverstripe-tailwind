@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "0d2ad4f8a41bbc0559b6426d25aeb561",
+    "content-hash": "2987afb9f726c312a63812f3d747ac41",
     "packages": [
         {
             "name": "antlion/silverwind-blocks",
@@ -242,6 +242,47 @@
                 "issues": "https://github.com/marcd1983/store-location/issues"
             },
             "time": "2026-12-15T04:41:41+00:00"
+        },
+        {
+            "name": "asyncphp/doorman",
+            "version": "5.0.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/silverstripe/doorman.git",
+                "reference": "fd40c43bf394e6b19515a3841b85ef3ebb76ac6a"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/silverstripe/doorman/zipball/fd40c43bf394e6b19515a3841b85ef3ebb76ac6a",
+                "reference": "fd40c43bf394e6b19515a3841b85ef3ebb76ac6a",
+                "shasum": ""
+            },
+            "require": {
+                "laravel/serializable-closure": "^2",
+                "php": "^8.3"
+            },
+            "require-dev": {
+                "phpunit/phpunit": "^11.3",
+                "squizlabs/php_codesniffer": "^3.5"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "AsyncPHP\\Doorman\\": "src",
+                    "AsyncPHP\\Doorman\\Tests\\": "tests"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "description": "Child process management",
+            "support": {
+                "issues": "https://github.com/silverstripe/doorman/issues",
+                "source": "https://github.com/silverstripe/doorman/tree/5.0.0"
+            },
+            "time": "2024-12-09T21:44:09+00:00",
+            "published-time": "2024-12-09T22:20:45+00:00"
         },
         {
             "name": "colymba/gridfield-bulk-editing-tools",
@@ -1106,6 +1147,71 @@
                 }
             ],
             "time": "2026-06-16T21:13:33+00:00"
+        },
+        {
+            "name": "dragonmantank/cron-expression",
+            "version": "v3.6.1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/dragonmantank/cron-expression.git",
+                "reference": "4189372ffeff09bf14f731f67a9de90c7b413ebe"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/dragonmantank/cron-expression/zipball/4189372ffeff09bf14f731f67a9de90c7b413ebe",
+                "reference": "4189372ffeff09bf14f731f67a9de90c7b413ebe",
+                "shasum": ""
+            },
+            "require": {
+                "php": "^8.2|^8.3|^8.4|^8.5"
+            },
+            "replace": {
+                "mtdowling/cron-expression": "^1.0"
+            },
+            "require-dev": {
+                "phpstan/extension-installer": "^1.4.3",
+                "phpstan/phpstan": "^2.1.31",
+                "phpunit/phpunit": "^11.5.43 || ^12.4"
+            },
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-master": "3.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Cron\\": "src/Cron/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Chris Tankersley",
+                    "email": "chris@ctankersley.com",
+                    "homepage": "https://github.com/dragonmantank"
+                }
+            ],
+            "description": "CRON for PHP: Calculate the next or previous run date and determine if a CRON expression is due",
+            "keywords": [
+                "cron",
+                "schedule"
+            ],
+            "support": {
+                "issues": "https://github.com/dragonmantank/cron-expression/issues",
+                "source": "https://github.com/dragonmantank/cron-expression/tree/v3.6.1"
+            },
+            "funding": [
+                {
+                    "url": "https://github.com/dragonmantank",
+                    "type": "github"
+                }
+            ],
+            "time": "2026-10-19T17:53:57+00:00",
+            "published-time": "2026-10-19T17:54:31+00:00"
         },
         {
             "name": "dynamic/silverstripe-elemental-baseobject",
@@ -2314,6 +2420,68 @@
                 }
             ],
             "time": "2026-09-28T18:56:20+00:00"
+        },
+        {
+            "name": "laravel/serializable-closure",
+            "version": "v2.2.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/laravel/serializable-closure.git",
+                "reference": "2bfb44e8af009b553ed2c060c94b0bc3c67b4769"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/laravel/serializable-closure/zipball/2bfb44e8af009b553ed2c060c94b0bc3c67b4769",
+                "reference": "2bfb44e8af009b553ed2c060c94b0bc3c67b4769",
+                "shasum": ""
+            },
+            "require": {
+                "php": "^8.1"
+            },
+            "require-dev": {
+                "illuminate/support": "^10.0|^11.0|^12.0|^13.0",
+                "nesbot/carbon": "^2.67|^3.0",
+                "pestphp/pest": "^2.36|^3.0|^4.0",
+                "phpstan/phpstan": "^2.0",
+                "symfony/var-dumper": "^6.2.0|^7.0.0|^8.0.0"
+            },
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-master": "2.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Laravel\\SerializableClosure\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Taylor Otwell",
+                    "email": "taylor@laravel.com"
+                },
+                {
+                    "name": "Nuno Maduro",
+                    "email": "nuno@laravel.com"
+                }
+            ],
+            "description": "Laravel Serializable Closure provides an easy and secure way to serialize closures in PHP.",
+            "keywords": [
+                "closure",
+                "laravel",
+                "serializable"
+            ],
+            "support": {
+                "issues": "https://github.com/laravel/serializable-closure/issues",
+                "source": "https://github.com/laravel/serializable-closure"
+            },
+            "time": "2026-10-14T21:20:29+00:00",
+            "published-time": "2026-11-10T16:11:08+00:00"
         },
         {
             "name": "league/csv",
@@ -4714,6 +4882,69 @@
             "time": "2026-09-07T03:26:58+00:00"
         },
         {
+            "name": "silverstripe/crontask",
+            "version": "4.0.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/silverstripe/silverstripe-crontask.git",
+                "reference": "cafaffaec1b46b62c50308fe28766677af57aeb4"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/silverstripe/silverstripe-crontask/zipball/cafaffaec1b46b62c50308fe28766677af57aeb4",
+                "reference": "cafaffaec1b46b62c50308fe28766677af57aeb4",
+                "shasum": ""
+            },
+            "require": {
+                "dragonmantank/cron-expression": "^3.4",
+                "php": "^8.3",
+                "silverstripe/framework": "^6"
+            },
+            "require-dev": {
+                "phpstan/extension-installer": "^1.3",
+                "phpunit/phpunit": "^11.3",
+                "silverstripe/standards": "^1",
+                "squizlabs/php_codesniffer": "^3"
+            },
+            "type": "silverstripe-vendormodule",
+            "autoload": {
+                "psr-4": {
+                    "SilverStripe\\CronTask\\": "src/",
+                    "SilverStripe\\CronTask\\Tests\\": "tests/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "BSD-3-Clause"
+            ],
+            "authors": [
+                {
+                    "name": "SilverStripe",
+                    "homepage": "http://silverstripe.com"
+                },
+                {
+                    "name": "The SilverStripe Community",
+                    "homepage": "http://silverstripe.org"
+                },
+                {
+                    "name": "Damian Mooyman",
+                    "email": "damian@silverstripe.com",
+                    "role": "Maintainer"
+                }
+            ],
+            "description": "Module for running tasks with a standard cron timeschedule",
+            "keywords": [
+                "cron",
+                "silverstripe"
+            ],
+            "support": {
+                "issues": "https://github.com/silverstripe/silverstripe-crontask/issues",
+                "source": "https://github.com/silverstripe/silverstripe-crontask/tree/4.0.0"
+            },
+            "time": "2025-05-01T21:58:03+00:00",
+            "published-time": "2025-06-10T00:31:42+00:00"
+        },
+        {
             "name": "silverstripe/errorpage",
             "version": "3.3.0",
             "source": {
@@ -5927,6 +6158,76 @@
             "time": "2026-08-20T21:50:27+00:00"
         },
         {
+            "name": "silverstripe/staticpublishqueue",
+            "version": "7.0.2",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/silverstripe/silverstripe-staticpublishqueue.git",
+                "reference": "ae303d5e59b7704ddeedc678c7b8eb58ca0fdeee"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/silverstripe/silverstripe-staticpublishqueue/zipball/ae303d5e59b7704ddeedc678c7b8eb58ca0fdeee",
+                "reference": "ae303d5e59b7704ddeedc678c7b8eb58ca0fdeee",
+                "shasum": ""
+            },
+            "require": {
+                "php": "^8.3",
+                "silverstripe/cms": "^6",
+                "silverstripe/config": "^3",
+                "silverstripe/framework": "^6",
+                "silverstripe/versioned": "^3",
+                "symbiote/silverstripe-queuedjobs": "^6"
+            },
+            "conflict": {
+                "symbiote/silverstripe-queuedjobs": "6.0.0-alpha1"
+            },
+            "require-dev": {
+                "phpstan/extension-installer": "^1.3",
+                "silverstripe/documentation-lint": "^1",
+                "silverstripe/recipe-testing": "^4",
+                "silverstripe/standards": "^1"
+            },
+            "type": "silverstripe-vendormodule",
+            "autoload": {
+                "files": [
+                    "includes/functions.php"
+                ],
+                "psr-4": {
+                    "SilverStripe\\StaticPublishQueue\\": "src/",
+                    "SilverStripe\\StaticPublishQueue\\Test\\": "tests/php/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "include-path": [
+                "includes/"
+            ],
+            "license": [
+                "BSD-3-Clause"
+            ],
+            "description": "Static publishing queue to create static versions of pages for enhanced performance and security",
+            "keywords": [
+                "cache",
+                "caching",
+                "html",
+                "performance",
+                "publishing",
+                "queue",
+                "security",
+                "silverstripe",
+                "static",
+                "static-cache",
+                "static-caching",
+                "static-publishing"
+            ],
+            "support": {
+                "issues": "https://github.com/silverstripe/silverstripe-staticpublishqueue/issues",
+                "source": "https://github.com/silverstripe/silverstripe-staticpublishqueue/tree/7.0.2"
+            },
+            "time": "2025-08-05T23:42:27+00:00",
+            "published-time": "2025-08-05T23:46:16+00:00"
+        },
+        {
             "name": "silverstripe/supported-modules",
             "version": "2.1.1",
             "source": {
@@ -6587,6 +6888,74 @@
                 "source": "https://github.com/silverstripe/silverstripe-gridfieldextensions/tree/5.2.2"
             },
             "time": "2026-09-17T01:04:28+00:00"
+        },
+        {
+            "name": "symbiote/silverstripe-queuedjobs",
+            "version": "6.2.6",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/silverstripe/silverstripe-queuedjobs.git",
+                "reference": "f265e0892f85f8f961d2b96d7fdaea94db0b1dcd"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/silverstripe/silverstripe-queuedjobs/zipball/f265e0892f85f8f961d2b96d7fdaea94db0b1dcd",
+                "reference": "f265e0892f85f8f961d2b96d7fdaea94db0b1dcd",
+                "shasum": ""
+            },
+            "require": {
+                "asyncphp/doorman": "^5",
+                "php": "^8.3",
+                "silverstripe/admin": "^3",
+                "silverstripe/framework": "^6.1"
+            },
+            "replace": {
+                "silverstripe/queuedjobs": "self.version"
+            },
+            "require-dev": {
+                "phpstan/extension-installer": "^1.3",
+                "phpunit/phpunit": "^11.3",
+                "silverstripe/documentation-lint": "^2",
+                "silverstripe/standards": "^1",
+                "squizlabs/php_codesniffer": "^3.7"
+            },
+            "type": "silverstripe-vendormodule",
+            "extra": {
+                "expose": [
+                    "client/styles"
+                ]
+            },
+            "autoload": {
+                "psr-4": {
+                    "Symbiote\\QueuedJobs\\": "src/",
+                    "Symbiote\\QueuedJobs\\Tests\\": "tests/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "BSD-3-Clause"
+            ],
+            "authors": [
+                {
+                    "name": "Marcus Nyeholt",
+                    "email": "marcus@symbiote.com.au"
+                },
+                {
+                    "name": "Damian Mooyman",
+                    "email": "damian@silverstripe.com"
+                }
+            ],
+            "description": "A framework for defining and running background jobs in a queued manner",
+            "keywords": [
+                "jobs",
+                "silverstripe"
+            ],
+            "support": {
+                "issues": "https://github.com/silverstripe/silverstripe-queuedjobs/issues",
+                "source": "https://github.com/silverstripe/silverstripe-queuedjobs/tree/6.2.6"
+            },
+            "time": "2026-11-30T21:56:23+00:00",
+            "published-time": "2026-11-30T21:58:40+00:00"
         },
         {
             "name": "symfony/cache",

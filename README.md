@@ -69,6 +69,21 @@ After every `composer install`/`update`, `bin/link-local-modules.sh` swaps
 folder at the same path in the container). Without the variable or folder it
 does nothing.
 
+## Background jobs and static pages
+
+Published pages are saved as static HTML (`static-cache/`) and served by
+`public/index.php` before Silverstripe starts (response header
+`X-Cache-Hit`). Pages with forms, the store locator and location pages are
+always live. The `worker` container runs the job queue and cron tasks every
+minute; without it pages are simply served live. Settings and rules live in
+silverwind-site (`_config/staticcache.yml`); server cron lines are in the
+silverwind-starter README.
+
+```sh
+docker exec -u www-data silverstripe_web vendor/bin/sake tasks:static-cache-full-build   # rebuild everything
+docker logs -f silverstripe_worker                                                       # what the queue is doing
+```
+
 ## Demo content
 
 `vendor/bin/sake tasks:seed-demo-site` builds a demo site for "Fernbrook

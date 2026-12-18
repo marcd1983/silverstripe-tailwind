@@ -19,6 +19,26 @@ services:
     env_file:
       - .env
 
+  # Background jobs: the queue (static publishing, ...) and cron tasks, every
+  # minute. On a server this is a cron entry instead (see the starter README).
+  worker:
+    build: .docker/
+    container_name: silverstripe_worker
+    restart: unless-stopped
+    user: www-data
+    working_dir: /var/www/html
+    volumes:
+      - .:/var/www/html
+      - /home/marcus/projects/antlion-modules:/home/marcus/projects/antlion-modules
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - silverstripe-net
+    env_file:
+      - .env
+    command: ["sh", "-c", "while true; do php -d memory_limit=512M vendor/bin/sake tasks:ProcessJobQueueTask; php vendor/bin/sake cron-task; sleep 60; done"]
+
   db:
     image: mysql:8.4
     container_name: silverstripe_db

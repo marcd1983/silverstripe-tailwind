@@ -28,3 +28,6 @@ Thumbs.db
 
 # Composer credentials (e.g. a GitHub token): never commit
 /auth.json
+
+# Static publishing output (silverstripe/staticpublishqueue)
+/static-cache/
