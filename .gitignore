@@ -25,3 +25,6 @@ node_modules/
 # OS / editor
 .DS_Store
 Thumbs.db
+
+# Composer credentials (e.g. a GitHub token): never commit
+/auth.json
